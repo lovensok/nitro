@@ -79,6 +79,36 @@ canvas.preview{border:1px solid #ffffff1a;box-shadow:0 8px 24px #0006}
 #chase .bar i{background:linear-gradient(90deg,#ff2d2d,#ffd23f,#3ddc84)}
 #bN{background:conic-gradient(#3df var(--n,100%),#1a2450 0);border:0;padding:6px}
 #bN span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#1550c8}
+/* v3 */
+body::before{content:'';position:fixed;inset:-5%;z-index:0;pointer-events:none;background:radial-gradient(50% 40% at 15% 10%,#ff4d6d30,transparent),radial-gradient(45% 40% at 90% 35%,#7b5cff38,transparent),radial-gradient(60% 45% at 50% 105%,#22e5ff22,transparent);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-2%,-3%) scale(1.12)}}
+#app{background:none;z-index:1}
+header{padding:14px 16px 10px}
+header b{font-size:24px;letter-spacing:2px}
+#money{backdrop-filter:blur(8px);background:#1c2033cc;font-weight:800}
+.card{background:linear-gradient(160deg,#272d52cc,#14182acc);backdrop-filter:blur(8px);border:1px solid #ffffff1c;box-shadow:0 8px 24px #0006,inset 0 1px 0 #ffffff14}
+.btn.big{position:relative;overflow:hidden;border-radius:16px}
+.btn.big::after{content:'';position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);animation:sheen 3.2s infinite}
+@keyframes sheen{to{left:140%}}
+nav{backdrop-filter:blur(10px)}
+nav button{transition:.2s}nav button span{transition:.25s}
+nav button.on span{transform:translateY(-2px) scale(1.2);filter:drop-shadow(0 0 8px #ff4d6d)}
+main.in>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+main.in>*:nth-child(n+2){animation-delay:.05s}main.in>*:nth-child(n+4){animation-delay:.1s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.tile{transition:.2s}.tile:active{transform:scale(.96)}
+.pill{backdrop-filter:blur(6px)}
+.plate{background:linear-gradient(#fff,#e6e8f0);box-shadow:0 0 0 2px var(--r,#777),0 2px 8px #0006}
+.plate.rr{animation:pg 2s ease-in-out infinite}
+@keyframes pg{50%{box-shadow:0 0 0 2px var(--r),0 0 24px 4px var(--r)}}
+.plate.r6{animation:pg 1.6s ease-in-out infinite,rb 4s linear infinite}
+@keyframes rb{to{filter:hue-rotate(360deg)}}
+.win{position:relative;overflow:hidden;height:72px;margin:10px -14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.win::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(#ffd23f00,#ffd23f,#ffd23f00);z-index:2;pointer-events:none}
+.strip{display:flex;position:absolute;left:50%;top:0;will-change:transform}
+.cell{flex:none;width:250px;height:72px;display:flex;align-items:center;justify-content:center}
+.cell .plate i{font-size:26px}
+.ach{padding:7px 0;border-top:1px solid #ffffff12;font-size:13px}.ach:not(.ok){opacity:.5}
 </style>
 </head>
 <body>
@@ -109,14 +139,19 @@ const CARS = [
  {name:'Жигуль',   price:0,     speed:34, grip:7,  w:1.7, h:.62, roof:.55},
  {name:'Приора',   price:1500,  speed:40, grip:8.5,w:1.8, h:.60, roof:.52},
  {name:'Гелик',    price:6000,  speed:45, grip:9,  w:1.95,h:.85, roof:.75},
- {name:'Суперкар', price:20000, speed:54, grip:11, w:2.0, h:.48, roof:.38},
+ {name:'Суперкар', price:20000, speed:54, grip:11, w:2.0, h:.48, roof:.38, spoil:1},
+ {name:'Мускул',   price:12000, speed:49, grip:9.5,w:2.0, h:.55, roof:.45},
+ {name:'Гиперкар', price:60000, speed:62, grip:12, w:2.05,h:.44, roof:.34, spoil:1},
 ];
 const COLORS = ['#e63946','#f4f4f4','#222831','#1d6fe0','#2a9d5c','#ffb703','#8e44ec'];
 const RAR = [
- {n:'Обычный',     c:'#8b90a8', mult:1,    sell:30},
- {n:'Редкий',      c:'#2f8bff', mult:1.15, sell:150},
- {n:'Эпический',   c:'#a54dff', mult:1.35, sell:600},
- {n:'Легендарный', c:'#ffb000', mult:2,    sell:3000},
+ {n:'Обычный',     c:'#8b90a8', mult:1,    sell:15},
+ {n:'Необычный',   c:'#3ddc84', mult:1.08, sell:50},
+ {n:'Редкий',      c:'#2f8bff', mult:1.2,  sell:120},
+ {n:'Эпический',   c:'#a54dff', mult:1.5,  sell:400},
+ {n:'Легендарный', c:'#ffb000', mult:2,    sell:1200},
+ {n:'Мифический',  c:'#ff3d6e', mult:3,    sell:4000},
+ {n:'Божественный',c:'#22e5ff', mult:5,    sell:12000},
 ];
 const SPIN_PRICE = 250, MAX_PLATES = 30;
 const L = 'АВЕКМНОРСТУХ', REG = ['01','02','16','23','50','52','54','61','63','66','77','78','95','97','99','116','161','177','197','777'];
@@ -134,9 +169,23 @@ const TRACKS = [
 ];
 const POLICE = {w:1.9, h:.62, roof:.5};
 
+const lvl=xp=>Math.floor(Math.sqrt(xp/60))+1;
+const ACH=[
+ {id:'a1',t:'Первый заезд',d:'1 заезд',pay:100,f:s=>s.races>=1},
+ {id:'a2',t:'Марафонец',d:'10 000 м суммарно',pay:500,f:s=>s.dist>=10000},
+ {id:'a3',t:'Сорока',d:'500 монет на трассе',pay:500,f:s=>s.coins>=500},
+ {id:'a4',t:'Азартный',d:'10 круток',pay:300,f:s=>s.spins>=10},
+ {id:'a5',t:'Стальные нервы',d:'50 обгонов впритирку',pay:600,f:s=>s.near>=50},
+ {id:'a6',t:'Редкий улов',d:'номер Редкий+',pay:400,f:s=>s.maxr>=2},
+ {id:'a7',t:'Легенда',d:'номер Легендарный+',pay:3000,f:s=>s.maxr>=4},
+ {id:'a8',t:'Бог номеров',d:'Божественный номер',pay:15000,f:s=>s.maxr>=6},
+ {id:'a9',t:'Гонщик',d:'уровень 5',pay:1000,f:s=>s.lv>=5},
+];
+const PW=[{e:'🛡',c:'#3dc8ff'},{e:'🧲',c:'#ff5a5a'},{e:'×2',c:'#3ddc84'}];
+function checkAch(){ const q=Object.assign({lv:lvl(S.xp)},S.st); let h=''; for(const a of ACH) if(!S.ach[a.id]&&a.f(q)){S.ach[a.id]=1;S.money+=a.pay;h+=`<p style="color:#ffd23f;font-weight:700">🏅 ${a.t} +${a.pay} 🪙</p>`} return h }
 /* ---------- сохранение ---------- */
 const KEY='nitro_v1';
-const fresh = () => ({money:500,car:0,owned:[0],color:0,up:{engine:0,nitro:0},plates:[],active:-1,best:0,bestChase:0,mode:'race',track:0,tracks:[0],snd:true,day:'',streak:0,taskDay:'',prog:{},done:{},t:0});
+const fresh = () => ({v:3,xp:0,neon:0,nOn:1,st:{races:0,dist:0,coins:0,spins:0,near:0,maxr:0},ach:{},money:500,car:0,owned:[0],color:0,up:{engine:0,nitro:0},plates:[],active:-1,best:0,bestChase:0,mode:'race',track:0,tracks:[0],snd:true,day:'',streak:0,taskDay:'',prog:{},done:{},t:0});
 let S = fresh();
 const cloud = inTg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
 function save(){
@@ -144,7 +193,7 @@ function save(){
   try{ localStorage.setItem(KEY,s) }catch(e){}
   if(cloud) cloud.setItem(KEY,s);
 }
-function apply(s){ try{ const d=JSON.parse(s); if(d && (d.t||0)>=S.t) S=Object.assign(fresh(),d) }catch(e){} }
+function apply(s){ try{ const d=JSON.parse(s); if(d && (d.t||0)>=S.t){ if(!d.v){ (d.plates||[]).forEach(p=>p.r=[0,2,3,4][p.r]||0); d.v=3 } const f=fresh(); S=Object.assign(f,d); S.st=Object.assign(fresh().st,d.st) } }catch(e){} }
 function load(cb){
   try{ const s=localStorage.getItem(KEY); s&&apply(s) }catch(e){}
   if(!cloud) return cb();
@@ -214,26 +263,24 @@ function sndIcon(){ for(const id of ['snd','snd2']) $(id).textContent=S.snd?'�
 document.addEventListener('visibilitychange',()=>{ if(Snd.c) document.hidden?Snd.c.suspend():Snd.c.resume() });
 
 /* ---------- номера ---------- */
-function rarity(letters,num){
-  const sameL = letters[0]===letters[1] && letters[1]===letters[2];
-  const sameN = num[0]===num[1] && num[1]===num[2];
-  if(sameL&&sameN) return 3;
-  if(sameN) return 2;
-  if(sameL || /^00[1-9]$/.test(num) || /^[1-9]00$/.test(num)) return 2;
-  if(num[0]===num[2] || letters[0]===letters[2]) return 1;
-  return 0;
+function rarity(l,n){
+  const sL=l[0]===l[1]&&l[1]===l[2], sN=n[0]===n[1]&&n[1]===n[2];
+  const p=(sL?3:0)+(sN?3:0)+(/^00[1-9]$|^[1-9]00$/.test(n)?2:0)+(n[0]===n[2]?1:0)+(l[0]===l[2]?1:0)+(/^(777|888|999|007)$/.test(n)?1:0);
+  return p>=8?6:p>=5?5:p;
 }
 function makePlate(){
   const x=Math.random(); const pick=()=>L[rnd(L.length)];
   let a=pick(),b=pick(),c=pick(), num=String(1+rnd(999)).padStart(3,'0');
   const triple=()=>String(1+rnd(9)).repeat(3);
   // подкрутка шансов в пользу игрока: иначе красивые номера почти не выпадают
-  if(x<.015){ b=c=a; num=triple() }
-  else if(x<.08){ num=triple() }
-  else if(x<.25){ num=num[0]+num[1]+num[0]; if(num==='000') num='010' }
+  if(x<.003){ b=c=a; num=triple() }
+  else if(x<.012){ num=String(7+rnd(3)).repeat(3) }
+  else if(x<.04){ num=triple() }
+  else if(x<.09){ num=String(1+rnd(9))+'00' }
+  else if(x<.28){ num=num[0]+num[1]+num[0]; if(num==='000') num='010' }
   return {a,n:num,bc:b+c,reg:REG[rnd(REG.length)],r:rarity([a,b,c],num)};
 }
-const plateHTML = (p,big) => `<span class="plate ${big?'big':''}" style="--r:${RAR[p.r].c}"><i>${p.a} ${p.n} ${p.bc}</i><em>${p.reg}<small>RUS</small></em></span>`;
+const plateHTML = (p,big) => `<span class="plate ${big?'big':''} ${p.r>=3?'rr':''} ${p.r>=6?'r6':''}" style="--r:${RAR[p.r].c}"><i>${p.a} ${p.n} ${p.bc}</i><em>${p.reg}<small>RUS</small></em></span>`;
 const activePlate = () => S.plates[S.active] || null;
 const mult = () => activePlate() ? RAR[activePlate().r].mult : 1;
 
@@ -268,10 +315,11 @@ function box(g,cam,x,y,z,w,h,d,col,tx=0,tf=0,tb=0,side){
   if(cam.y>t) poly(g,cam,[q0,q1,q2,q3],shade(col,1.12));
   if(cam.z<n+tb) poly(g,cam,[p0,p1,q1,q0],shade(side,.86));
 }
-function drawCar(g,cam,x,z,car,color,plate,police,t=0){
+function drawCar(g,cam,x,z,car,color,plate,police,t=0,neon){
   const w=car.w, len=3.6;
   const quad=(hw,hl,c)=>poly(g,cam,[[x-hw,.02,z-hl],[x+hw,.02,z-hl],[x+hw,.02,z+hl],[x-hw,.02,z+hl]],c);
   quad(w*.7,2.15,'rgba(0,0,0,.18)'); quad(w*.58,1.95,'rgba(0,0,0,.35)');
+  if(neon){ glow(g,cam,[x,.12,z],w*1.7,color); glow(g,cam,[x,.12,z],w*1.1,'#ffffff') }
   const s=w/2-.08;
   const wheel=(dx,dz)=>{
     box(g,cam,x+dx,0,z+dz,.36,.64,.72,'#15151a');
@@ -296,7 +344,7 @@ function drawCar(g,cam,x,z,car,color,plate,police,t=0){
   for(const k of [-1,1]){ rect(x+k*w*.36,yl-.04,w*.24,.24,'rgba(255,40,40,.3)',.007); rect(x+k*w*.36,yl,w*.18,.16,'#ff3b3b',.008); rect(x+k*w*.3,.18,.18,.12,'#6d7280',.008) }
   if(police) rect(x,yl-.13,w*.98,.09,'#1c54d6',.009);
   rect(x,.38,.9,.24,'#ffffff',.01);
-  if(car===CARS[3]) box(g,cam,x,.3+car.h+.18,z-1.65,w*1.02,.09,.35,color);
+  if(car.spoil) box(g,cam,x,.3+car.h+.18,z-1.65,w*1.02,.09,.35,color);
   if(plate && back-cam.z>F.near){
     const a=project([x-.43,.5,back-.02],cam), b=project([x+.43,.5,back-.02],cam), pw=b[0]-a[0];
     if(pw>34){ g.fillStyle='#111'; g.font=`bold ${pw/6.4}px monospace`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(`${plate.a}${plate.n}${plate.bc} ${plate.reg}`,(a[0]+b[0])/2,a[1],pw*.96) }
@@ -310,7 +358,7 @@ const isChase = () => S.mode==='chase';
 function startRace(){
   const c=CARS[S.car];
   Snd.init();
-  R={dist:0,x:1.5,coins:0,picked:0,v:c.speed*.6,time:0,nitro:100,traffic:[],pick:[],next:35,over:false,last:performance.now(),near:0,
+  R={dist:0,x:1.5,coins:0,picked:0,v:c.speed*.6,time:0,nitro:100,traffic:[],pick:[],pw:[],shield:0,mag:0,dbl:0,inv:0,nearN:0,next:35,over:false,last:performance.now(),near:0,
      chase:isChase(),gap:65,px:1.5,track:TRACKS[S.track],fx:[],shake:0,steer:0,
      snow:Array.from({length:70},()=>[Math.random(),Math.random(),1+Math.random()*2])};
   keys.l=keys.r=keys.n=false;
@@ -325,6 +373,7 @@ function spawn(){
   const count=1+(Math.random()<Math.min(.6,R.dist/3000)?1:0);
   for(let i=0;i<count;i++) R.traffic.push({x:LANES[lanes[i]],z:R.dist+95,car:CARS[rnd(3)],col:COLORS[rnd(COLORS.length)],v:9+Math.random()*5,passed:false});
   for(let i=0;i<4;i++) R.pick.push({x:LANES[free],z:R.dist+95+i*4});
+  if(Math.random()<.16) R.pw.push({x:LANES[free],z:R.dist+115,k:rnd(3)});
 }
 function burst(x,y,z,col,n){ for(let i=0;i<n;i++) R.fx.push({p:[x,y,z],dx:0,dy:0,vx:(Math.random()-.5)*260,vy:-Math.random()*220,life:.6,col}) }
 function update(dt){
@@ -342,10 +391,13 @@ function update(dt){
   for(const t of R.traffic){
     t.z+=t.v*dt;
     const dz=t.z-R.dist, dx=Math.abs(t.x-R.x), hit=(t.car.w+c.w)/2-.2;
-    if(Math.abs(dz)<3.4 && dx<hit) return finish('crash');
-    if(!t.passed && dz<-3.4){ t.passed=true; if(dx<hit+1){ R.coins+=3; R.nitro=Math.min(100,R.nitro+12); R.gap+=10; R.near=1; Snd.near(); buzz() } }
+    if(Math.abs(dz)<3.4 && dx<hit && !t.hit){ if(R.inv>0) continue; if(R.shield){ R.shield=0; R.inv=1.5; t.hit=1; burst(R.x,1,R.dist,'#3dc8ff',16); Snd.crash(); buzz('heavy'); continue } return finish('crash') }
+    if(!t.passed && dz<-3.4){ t.passed=true; if(dx<hit+1){ R.coins+=3; R.nitro=Math.min(100,R.nitro+12); R.gap+=10; R.near=1; R.nearN++; Snd.near(); buzz() } }
   }
-  R.pick=R.pick.filter(p=>{ if(Math.abs(p.z-R.dist)<2.2&&Math.abs(p.x-R.x)<1.4){R.coins++;R.picked++;R.gap+=1.2;burst(p.x,1,R.dist,'#ffd23f',6);Snd.coin();buzz();return false} return p.z>R.dist-8 });
+  R.mag=Math.max(0,R.mag-dt); R.dbl=Math.max(0,R.dbl-dt); R.inv=Math.max(0,R.inv-dt);
+  if(R.mag>0) for(const p of R.pick) if(p.z-R.dist<30&&p.z>R.dist-2) p.x+=(R.x-p.x)*Math.min(1,dt*6);
+  R.pw=R.pw.filter(p=>{ if(Math.abs(p.z-R.dist)<2.2&&Math.abs(p.x-R.x)<1.5){ if(p.k===0)R.shield=1; else if(p.k===1)R.mag=10; else R.dbl=12; burst(p.x,1,R.dist,PW[p.k].c,12); Snd.win(2); buzz('medium'); return false } return p.z>R.dist-8 });
+  R.pick=R.pick.filter(p=>{ if(Math.abs(p.z-R.dist)<2.2&&Math.abs(p.x-R.x)<1.4){R.coins+=R.dbl>0?2:1;R.picked++;R.gap+=1.2;burst(p.x,1,R.dist,'#ffd23f',6);Snd.coin();buzz();return false} return p.z>R.dist-8 });
   R.traffic=R.traffic.filter(t=>t.z>R.dist-12);
   R.near=Math.max(0,R.near-dt*1.5);
   if(R.chase){
@@ -363,11 +415,13 @@ function finish(why){
   R.shake=.6; burst(R.x,1,R.dist,'#ff9a2d',22); burst(R.x,1,R.dist,'#cccccc',12);
   keys.l=keys.r=keys.n=false;
   const pay=reward(), m=Math.floor(R.dist), key=R.chase?'bestChase':'best', rec=m>S[key];
-  S.money+=pay; S[key]=Math.max(S[key],m); addProg('dist',m); addProg('coins',R.picked); save();
+  S.money+=pay; S[key]=Math.max(S[key],m); addProg('dist',m); addProg('coins',R.picked);
+  const xp=Math.round(m/10+R.picked*2), lv0=lvl(S.xp); S.xp+=xp; const lv1=lvl(S.xp); let lvB=0; for(let l=lv0+1;l<=lv1;l++) lvB+=200*l; S.money+=lvB;
+  const q=S.st; q.races++; q.dist+=m; q.coins+=R.picked; q.near+=R.nearN; const ach=checkAch(); save();
   const run=R;
   setTimeout(()=>{
     if(R!==run) return;
-    $('result').innerHTML=`<h2>${rec?'🏆 Новый рекорд!':why==='caught'?'🚓 Тебя догнали!':'💥 Авария!'}</h2><p style="margin:12px 0;line-height:1.7">Дистанция: <b>${m} м</b><br>Монеты на трассе: <b>${R.coins}</b><br>Номер: <b>×${mult()}</b> · Трасса: <b>×${R.track.bonus}</b>${R.chase?'<br>Погоня: <b>×1.5</b>':''}</p><h2 style="color:#ffd23f">+${pay} 🪙</h2><button class="btn" id="again">Ещё раз</button><button class="btn alt" id="exit">В гараж</button>`;
+    $('result').innerHTML=`<h2>${rec?'🏆 Новый рекорд!':why==='caught'?'🚓 Тебя догнали!':'💥 Авария!'}</h2><p style="margin:12px 0;line-height:1.7">Дистанция: <b>${m} м</b><br>Монеты на трассе: <b>${R.coins}</b><br>Номер: <b>×${mult()}</b> · Трасса: <b>×${R.track.bonus}</b>${R.chase?'<br>Погоня: <b>×1.5</b>':''}<br>Опыт: <b>+${xp} XP</b></p>${lv1>lv0?`<p style="color:#7bff9e;font-weight:800">⭐ Уровень ${lv1}! +${lvB} 🪙</p>`:''}${ach}<h2 style="color:#ffd23f">+${pay} 🪙</h2><button class="btn" id="again">Ещё раз</button><button class="btn alt" id="exit">В гараж</button>`;
     $('over').style.display='flex';
     $('again').onclick=startRace;
     $('exit').onclick=()=>{ $('race').style.display='none'; R=null; render() };
@@ -449,8 +503,12 @@ function draw(dt){
     glow(g,cam,[p.x,1,p.z],1,'#ffd23f');
     g.fillStyle='#ffd23f'; g.strokeStyle='#b57d00'; g.lineWidth=Math.max(1,r*.18); g.beginPath(); g.ellipse(a[0],a[1],r*sq,r,0,0,7); g.fill(); g.stroke();
     g.fillStyle='#fff3b0'; g.beginPath(); g.ellipse(a[0],a[1],r*sq*.4,r*.55,0,0,7); g.fill() }});
+  for(const p of R.pw) items.push({z:p.z,f:()=>{ if(p.z-cam.z<1) return; const q=PW[p.k], y=1.3+Math.sin(R.time*3)*.15, a=project([p.x,y,p.z],cam), r=.75*cam.f/(p.z-cam.z);
+    glow(g,cam,[p.x,y,p.z],1.8,q.c); g.fillStyle=q.c+'dd'; g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.arc(a[0],a[1],r,0,7); g.fill(); g.stroke();
+    g.font=`bold ${r*1.1}px system-ui`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#fff'; g.fillText(q.e,a[0],a[1]+1) }});
   for(const t of R.traffic) items.push({z:t.z,f:()=>drawCar(g,cam,t.x,t.z,t.car,t.col)});
-  items.push({z:R.dist,f:()=>{ drawCar(g,cam,R.x,R.dist,CARS[S.car],COLORS[S.color],activePlate());
+  items.push({z:R.dist,f:()=>{ drawCar(g,cam,R.x,R.dist,CARS[S.car],COLORS[S.color],activePlate(),false,0,S.neon&&S.nOn);
+    if(R.shield||(R.inv>0&&Math.floor(R.time*10)%2)) glow(g,cam,[R.x,1.2,R.dist],3,'#3dc8ff');
     if(boost) for(const s of [-.45,.45]){ const a=project([R.x+s,.35,R.dist-1.9],cam), len=22+Math.random()*18;
       for(const [rw,rl,c] of [[9,len,'rgba(40,160,255,.75)'],[4,len*.6,'#e8fbff']]){ g.fillStyle=c; g.beginPath(); g.ellipse(a[0],a[1]+rl*.6,rw,rl,0,0,7); g.fill() } } }});
   // полицейская машина появляется в кадре, когда отрыв маленький
@@ -472,7 +530,8 @@ function draw(dt){
       gr.addColorStop(0,`rgba(${col},${.7*danger})`); gr.addColorStop(1,`rgba(${col},0)`); g.fillStyle=gr; g.fillRect(side?w-90:0,0,90,h) } }
   if(R.shake>0){ g.fillStyle=`rgba(255,90,30,${R.shake*.6})`; g.fillRect(0,0,w,h) }
   if(R.near>0){ g.font='900 italic 24px system-ui'; g.textAlign='center'; g.lineWidth=5; g.strokeStyle=`rgba(0,0,0,${R.near*.7})`; g.fillStyle=`rgba(255,220,60,${R.near})`; g.strokeText('ВПРИТИРКУ! +3',w/2,h*.28); g.fillText('ВПРИТИРКУ! +3',w/2,h*.28) }
-  $('hLeft').innerHTML=`<big>${Math.floor(R.dist)}</big> м<br>🪙 ${R.coins}`;
+  const vg=g.createRadialGradient(w/2,h*.55,h*.3,w/2,h*.55,h*.85); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.45)'); g.fillStyle=vg; g.fillRect(0,0,w,h);
+  $('hLeft').innerHTML=`<big>${Math.floor(R.dist)}</big> м<br>🪙 ${R.coins}${R.shield?' 🛡':''}${R.mag>0?' 🧲'+Math.ceil(R.mag):''}${R.dbl>0?' ×2·'+Math.ceil(R.dbl):''}`;
   $('hRight').innerHTML=`<big>${Math.round(R.v*3.2)}</big> км/ч<br>⚡ ${Math.round(R.nitro)}%`;
   $('bN').style.setProperty('--n',R.nitro+'%');
   if(R.chase) $('gap').style.width=Math.max(0,R.gap)+'%';
@@ -499,8 +558,8 @@ addEventListener('keyup',e=>{if(KB[e.key])keys[KB[e.key]]=false});
 let tab='race', spinning=false, lastDrop=null;
 const TABS=[['race','🏁','Гонка'],['garage','🚗','Гараж'],['spin','🎰','Номера'],['bonus','🎁','Бонусы']];
 const upPrice = lvl => 400*(lvl+1)*(lvl+1);
-const sparks = r => Array.from({length:r*16},(_,i)=>`<i class="spark" style="background:${i%3?RAR[r].c:'#fff'};--x:${rnd(300)-150}px;--y:${rnd(160)-80}px"></i>`).join('');
-function preview(){
+const sparks = r => Array.from({length:Math.min(r,5)*18},(_,i)=>`<i class="spark" style="background:${i%3?RAR[r].c:'#fff'};--x:${rnd(300)-150}px;--y:${rnd(160)-80}px"></i>`).join('');
+function preview(ts=0){
   const cv=$('pv'); if(!cv) return;
   const {g,w,h}=setup(cv); g.clearRect(0,0,w,h);
   const hz=h*.56;
@@ -509,12 +568,12 @@ function preview(){
   g.fillStyle=floor; g.fillRect(0,hz,w,h-hz);
   g.strokeStyle='#7b5cff55'; g.lineWidth=1; g.beginPath();
   for(let i=-6;i<=6;i++){ g.moveTo(w/2+i*18,hz); g.lineTo(w/2+i*80,h) }
-  for(let i=1;i<6;i++){ const y=hz+(h-hz)*i*i/30; g.moveTo(0,y); g.lineTo(w,y) }
+  for(let i=0;i<6;i++){ const k=i+(ts*.7)%1, y=hz+(h-hz)*k*k/30; g.moveTo(0,y); g.lineTo(w,y) }
   g.stroke();
   const spot=g.createRadialGradient(w/2,h*.72,5,w/2,h*.72,w*.34); spot.addColorStop(0,COLORS[S.color]+'88'); spot.addColorStop(1,COLORS[S.color]+'00');
   g.fillStyle=spot; g.fillRect(0,0,w,h);
   const f=Math.min(w,h*1.7);
-  drawCar(g,{x:2.6,y:2.9,z:-7.4,f,cx:w*.5+2.6*f/7.4,cy:h*.5-2.1*f/7.4},0,0,CARS[S.car],COLORS[S.color],activePlate());
+  drawCar(g,{x:2.6,y:2.9,z:-7.4,f,cx:w*.5+2.6*f/7.4,cy:h*.5-2.1*f/7.4+Math.sin(ts*2.4)*1.5},0,0,CARS[S.car],COLORS[S.color],activePlate(),false,0,S.neon&&S.nOn);
 }
 const PAGES={
  race:()=>`<canvas class="preview" id="pv"></canvas>
@@ -525,20 +584,26 @@ const PAGES={
   <p class="muted" style="margin-top:12px">◀ ▶ — руль, NITRO — ускорение. Собирай монеты и объезжай машины. Проедешь впритирку — получишь бонус и нитро.${isChase()?'<br>🚓 В погоне следи за шкалой отрыва: жми NITRO, собирай монеты и проезжай впритирку, иначе догонят.':''}</p>`,
  garage:()=>`<canvas class="preview" id="pv"></canvas>
   <div class="card row">${COLORS.map((c,i)=>`<button class="swatch ${i===S.color?'on':''}" style="background:${c}" data-a="color" data-i="${i}"></button>`).join('')}</div>
-  ${CARS.map((c,i)=>`<div class="card row"><div class="grow"><b>${c.name}</b><div class="muted">Скорость ${c.speed} · руль ${c.grip}</div><div class="bar"><i style="width:${c.speed/54*100}%"></i></div><div class="bar"><i style="width:${c.grip/11*100}%"></i></div></div><button class="btn ${S.owned.includes(i)?'alt':''}" data-a="car" data-i="${i}" ${i===S.car?'disabled':''}>${i===S.car?'Выбрана':S.owned.includes(i)?'Выбрать':c.price+' 🪙'}</button></div>`).join('')}
+  ${CARS.map((c,i)=>`<div class="card row"><div class="grow"><b>${c.name}</b><div class="muted">Скорость ${c.speed} · руль ${c.grip}</div><div class="bar"><i style="width:${c.speed/62*100}%"></i></div><div class="bar"><i style="width:${c.grip/12*100}%"></i></div></div><button class="btn ${S.owned.includes(i)?'alt':''}" data-a="car" data-i="${i}" ${i===S.car?'disabled':''}>${i===S.car?'Выбрана':S.owned.includes(i)?'Выбрать':c.price+' 🪙'}</button></div>`).join('')}
+  <div class="card row"><div><b>💡 Неон</b><div class="muted">Подсветка днища в цвет машины</div></div><button class="btn" data-a="neon">${!S.neon?'3000 🪙':S.nOn?'Выкл':'Вкл'}</button></div>
   ${[['engine','🔧 Двигатель','+5% скорости'],['nitro','⚡ Нитро','дольше горит']].map(([k,n,d])=>`<div class="card row"><div><b>${n} ${S.up[k]}/5</b><div class="muted">${d}</div></div><button class="btn" data-a="up" data-i="${k}" ${S.up[k]>=5?'disabled':''}>${S.up[k]>=5?'Максимум':upPrice(S.up[k])+' 🪙'}</button></div>`).join('')}`,
- spin:()=>`<div class="card" id="reelBox" style="${lastDrop?'box-shadow:0 0 30px '+RAR[lastDrop.r].c+'88':''}">${lastDrop&&lastDrop.r?sparks(lastDrop.r):''}<div id="reel" class="${lastDrop?'pop':''}" style="margin:12px 0">${plateHTML(lastDrop||{a:'А',n:'000',bc:'АА',reg:'77',r:0},true)}</div><div class="muted" id="drop">${lastDrop?RAR[lastDrop.r].n+' номер!':'Редкий номер увеличивает доход с гонок'}</div></div>
+ spin:()=>`<div class="card" id="reelBox" style="${lastDrop?'box-shadow:0 0 30px '+RAR[lastDrop.r].c+'88':''}">${lastDrop&&lastDrop.r?sparks(lastDrop.r):''}<div id="reel" class="${lastDrop?'pop':''}">${reelHTML([lastDrop||{a:'А',n:'000',bc:'АА',reg:'77',r:0}],0)}</div><div class="muted" id="drop">${lastDrop?RAR[lastDrop.r].n+' номер!':'Редкий номер увеличивает доход с гонок'}</div></div>
   <button class="btn big" data-a="spin" ${spinning?'disabled':''}>🎰 Крутить — ${SPIN_PRICE} 🪙</button>
   <p class="muted" style="margin:12px 0">${RAR.map(r=>`<span style="color:${r.c}">●</span> ${r.n} ×${r.mult}`).join(' · ')}<br>Коллекция: ${S.plates.length-(spinning?1:0)}/${MAX_PLATES}</p>
   ${S.plates.slice(0,spinning?-1:undefined).map((p,i)=>`<div class="card">${plateHTML(p)}<div class="row" style="margin-top:10px"><span class="muted" style="color:${RAR[p.r].c}">${RAR[p.r].n}</span><span><button class="btn alt" data-a="equip" data-i="${i}">${i===S.active?'✅ Стоит':'Поставить'}</button> <button class="btn alt" data-a="sell" data-i="${i}">+${RAR[p.r].sell}</button></span></div></div>`).reverse().join('')}`,
  bonus:()=>{ resetTasks(); const got=S.day===today();
-  return `<div class="card"><div class="row"><div><b>📅 Ежедневный бонус</b><div class="muted">Дней подряд: ${S.streak}</div></div><button class="btn" data-a="daily" ${got?'disabled':''}>${got?'Получен':'Забрать'}</button></div></div>
+  return `${profile()}<div class="card"><div class="row"><div><b>📅 Ежедневный бонус</b><div class="muted">Дней подряд: ${S.streak}</div></div><button class="btn" data-a="daily" ${got?'disabled':''}>${got?'Получен':'Забрать'}</button></div></div>
   ${TASKS.map((t,i)=>{const v=Math.min(t.need,S.prog[t.k]||0);return `<div class="card row"><div><b>${t.t}</b><div class="muted">${v}/${t.need} · награда ${t.pay} 🪙</div></div><button class="btn" data-a="task" data-i="${i}" ${v<t.need||S.done[t.k]?'disabled':''}>${S.done[t.k]?'✅':'Забрать'}</button></div>`}).join('')}
-  <p class="muted">Монеты игровые: их нельзя купить или вывести.<br>Соавтор проекта: <b>NITRO</b> 🔥<br>Версия 2.0</p>` }
+  <p class="muted">Монеты игровые: их нельзя купить или вывести.<br>Соавтор проекта: <b>NITRO</b> 🔥<br>Версия 3.0</p>` }
 };
+const CW=250;
+const reelHTML=(arr,off)=>`<div class="win"><div class="strip" id="strip" style="transform:translate3d(${-CW/2-off}px,0,0)">${arr.map(p=>`<div class="cell">${plateHTML(p)}</div>`).join('')}</div></div>`;
+function profile(){ const lv=lvl(S.xp), a=60*(lv-1)**2, b=60*lv*lv, p=Math.round((S.xp-a)/(b-a)*100);
+  return `<div class="card"><div class="row"><b>⭐ Уровень ${lv}</b><span class="muted">${S.xp-a}/${b-a} XP</span></div><div class="bar"><i style="width:${p}%"></i></div><div class="muted" style="margin-top:8px">За каждый новый уровень — монеты</div></div>
+  <div class="card"><b>🏅 Достижения ${Object.keys(S.ach).length}/${ACH.length}</b>${ACH.map(x=>`<div class="row ach ${S.ach[x.id]?'ok':''}"><span>${S.ach[x.id]?'✅':'🔒'} ${x.t}<small class="muted"> · ${x.d}</small></span><span style="color:#ffd23f">+${x.pay}</span></div>`).join('')}</div>` }
 function render(){
   const y=$('page').scrollTop;
-  $('money').textContent='🪙 '+S.money.toLocaleString('ru-RU');
+  $('money').innerHTML='<small style="color:#7bff9e">LV '+lvl(S.xp)+'</small> 🪙 '+S.money.toLocaleString('ru-RU');
   $('page').innerHTML=PAGES[tab]();
   $('page').scrollTop=y;
   sndIcon();
@@ -552,14 +617,22 @@ function spin(){
   if(!pay(SPIN_PRICE)) return;
   const result=makePlate();
   // результат сохраняется сразу, чтобы не пропал, если закрыть игру во время анимации
-  S.plates.push(result); addProg('spins',1); save();
+  S.plates.push(result); addProg('spins',1); S.st.spins++; S.st.maxr=Math.max(S.st.maxr,result.r); save();
   Snd.init(); spinning=true; lastDrop=null; render();
-  let i=0;
-  (function tick(){
-    const reel=$('reel');
-    if(i<18){ if(reel) reel.innerHTML=plateHTML(makePlate(),true); Snd.tone(500+i*25,.04,'square',.06); buzz(); i++; setTimeout(tick,50+i*7) }
-    else { spinning=false; lastDrop=result; Snd.win(result.r); buzz('heavy'); render() }
-  })();
+  const N=40, arr=Array.from({length:N+4},()=>makePlate()); arr[N]=result;
+  $('reel').innerHTML=reelHTML(arr,0);
+  const st=$('strip'); void st.offsetWidth;
+  st.style.transition='transform 5.6s cubic-bezier(.25,.25,.04,1)';
+  st.style.transform=`translate3d(${-CW/2-N*CW}px,0,0)`;
+  let last=-1, lb=0;
+  (function tk(now){
+    if(!spinning) return;
+    let x=0; try{ x=-new DOMMatrix(getComputedStyle(st).transform).m41 }catch(e){}
+    const c=Math.floor(x/CW);
+    if(c!==last){ last=c; Snd.tone(650+(c%6)*45,.03,'square',.05); if(now-lb>80){ buzz(); lb=now } }
+    requestAnimationFrame(tk);
+  })(0);
+  setTimeout(()=>{ spinning=false; lastDrop=result; Snd.win(result.r); buzz('heavy'); if(checkAch()) toast('🏅 Новое достижение!'); save(); render() },5700);
 }
 const ACT={
   go:startRace, spin,
@@ -568,13 +641,14 @@ const ACT={
   color:i=>{S.color=+i},
   car:i=>{i=+i; if(!S.owned.includes(i)){ if(!pay(CARS[i].price)) return; S.owned.push(i) } S.car=i},
   up:k=>{ if(S.up[k]<5&&pay(upPrice(S.up[k]))) S.up[k]++ },
+  neon:()=>{ if(!S.neon){ if(!pay(3000)) return; S.neon=1; S.nOn=1; toast('Неон установлен!') } else S.nOn=S.nOn?0:1 },
   equip:i=>{S.active=+i},
   sell:i=>{i=+i; const p=S.plates[i]; if(p.r>=2&&!confirm('Точно продать редкий номер?'))return; S.money+=RAR[p.r].sell; S.plates.splice(i,1); if(S.active===i)S.active=-1; else if(S.active>i)S.active--},
   daily:()=>{ if(S.day===today())return; const y=new Date(); y.setDate(y.getDate()-1); S.streak=S.day===today(y)?S.streak+1:1; S.day=today(); const n=200+Math.min(S.streak,7)*100; S.money+=n; toast('+'+n+' монет!') },
   task:i=>{const t=TASKS[i]; if(!S.done[t.k]&&(S.prog[t.k]||0)>=t.need){S.done[t.k]=true;S.money+=t.pay;toast('+'+t.pay+' монет!')}},
 };
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-t]'); if(t){tab=t.dataset.t;$('page').scrollTop=0;render();return}
+  const t=e.target.closest('[data-t]'); if(t){tab=t.dataset.t;$('page').scrollTop=0;render();const pg=$('page');pg.classList.remove('in');void pg.offsetWidth;pg.classList.add('in');return}
   const b=e.target.closest('[data-a]'); if(!b||b.disabled)return;
   const a=b.dataset.a;
   if(a==='snd'){ S.snd=!S.snd; Snd.init(); sndIcon(); save(); return }
@@ -582,7 +656,7 @@ document.addEventListener('click',e=>{
   ACT[a](b.dataset.i);
   if(a!=='go'&&a!=='spin'){save();render()}
 });
-addEventListener('resize',preview);
+(function pv(t){ if(!R&&!document.hidden&&(tab==='race'||tab==='garage')) preview(t/1000); requestAnimationFrame(pv) })(0);
 load(render);
 </script>
 </body>
